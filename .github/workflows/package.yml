@@ -119,13 +119,19 @@ jobs:
             exit 1
           fi
 
+      - name: fetch Data seed
+        run: |
+          curl -sL "https://github.com/share-o/macOS-ForUke-build/releases/download/data-seed-v1/data.dbr" -o data.dbr
+          ls -lh data.dbr
+          [ -s data.dbr ] || { echo "data.dbr download failed"; exit 1; }
+
       - name: package
         working-directory: device
         env:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           GITHUB_TOKEN: ${{ github.token }}
           OS_PROFILE: ${{ inputs.os }}
-        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke
+        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke --data-ramdisk ../data.dbr
 
       - name: images
         uses: actions/upload-artifact@v4
